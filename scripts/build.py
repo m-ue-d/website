@@ -5,6 +5,7 @@ import subprocess
 from pathlib import Path
 
 from wipe_build import wipe_build
+from generate_sources import generate_sources
 
 project_root = Path(__file__).resolve().parent.parent
 os.chdir(project_root)
@@ -125,6 +126,8 @@ def require_ninja(env: dict[str, str]) -> str:
 
 
 def main() -> None:
+    generate_sources()
+
     args = parse_args()
     config = normalize_config(args.config)
 

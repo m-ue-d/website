@@ -1,13 +1,9 @@
 #define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
-typedef struct {
-    SDL_Window *window;
-    SDL_Renderer *renderer;
-    float x;
-    float y;
-} GameState;
+#include "game.h"
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
     (void)argc;
@@ -30,9 +26,12 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
         return SDL_APP_FAILURE;
     }
 
-    state->x = 450.0f;
-    state->y = 240.0f;
+    if (!TTF_Init()) {
+        SDL_Log("TTF_Init failed: %s", SDL_GetError());
+    }
+
     *appstate = state;
+    init(state);
     return SDL_APP_CONTINUE;
 }
 
@@ -42,14 +41,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
     if (event->type == SDL_EVENT_QUIT) {
         return SDL_APP_SUCCESS;
     }
-
-    if (event->type == SDL_EVENT_KEY_DOWN) {
-        const float step = 20.0f;
-        if (event->key.key == SDLK_LEFT || event->key.key == SDLK_A) state->x -= step;
-        if (event->key.key == SDLK_RIGHT || event->key.key == SDLK_D) state->x += step;
-        if (event->key.key == SDLK_UP || event->key.key == SDLK_W) state->y -= step;
-        if (event->key.key == SDLK_DOWN || event->key.key == SDLK_S) state->y += step;
-    }
+    inputTick(appstate, event);
 
     return SDL_APP_CONTINUE;
 }
@@ -57,14 +49,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 SDL_AppResult SDL_AppIterate(void *appstate) {
     GameState *state = (GameState *)appstate;
 
-    SDL_SetRenderDrawColor(state->renderer, 24, 28, 36, 255);
-    SDL_RenderClear(state->renderer);
+    physicsTick(state);
+    drawTick(state);
 
-    SDL_FRect player = { state->x, state->y, 60.0f, 60.0f };
-    SDL_SetRenderDrawColor(state->renderer, 80, 200, 140, 255);
-    SDL_RenderFillRect(state->renderer, &player);
-
-    SDL_RenderPresent(state->renderer);
     return SDL_APP_CONTINUE;
 }
 
@@ -72,6 +59,8 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result) {
     (void)result;
     GameState *state = (GameState *)appstate;
     if (state) {
+        closeGame();
+        TTF_Quit();
         if (state->renderer) SDL_DestroyRenderer(state->renderer);
         if (state->window) SDL_DestroyWindow(state->window);
         SDL_free(state);

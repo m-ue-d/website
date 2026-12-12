@@ -5,8 +5,9 @@
 scripts/__pycache__
 
 #emsdk
-~/emsdk
+~
 
 #build
 build_native
 build_wasm
+cmake
