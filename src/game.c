@@ -1,5 +1,7 @@
 #include "game.h"
 
+#include "data/constants.h"
+
 Player player = {0};
 TTF_Font *font = NULL;
 
@@ -38,24 +40,30 @@ void physicsTick(void *appstate) {
 
     
     const bool *keys = SDL_GetKeyboardState(NULL);
-    const float movementSpeed = 0.3f;
-    if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]) player.velocity.x -= movementSpeed;
-    if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) player.velocity.x += movementSpeed;
-    if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) player.velocity.y -= movementSpeed;
-    if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) player.velocity.y += movementSpeed;
+    bool moveLeft = keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A];
+    bool moveRight = keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D];
+    float sprint_factor = keys[SDL_SCANCODE_LSHIFT]?SPRINTSPEED:1.0f;
+    if (moveLeft) player.velocity.x -= MOVEMENTSPEED*sprint_factor;
+    if (moveRight) player.velocity.x += MOVEMENTSPEED*sprint_factor;
+    if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) player.velocity.y -= JUMPHEIGHT;
 
+    // gravity
+    player.velocity.y+= GRAVITY * dt;
+
+    // dampening
+    if(!moveLeft && !moveRight) {
+        float damping_factor = powf(DAMPENING_PER_SEC, dt);
+        player.velocity.x *= damping_factor;
+    }
+
+    // clamping
+    player.velocity.x = SDL_clamp(player.velocity.x,-1000.0f,1000.0f);
+    player.velocity.y = SDL_clamp(player.velocity.y,-500.0f,1000.0f);
+    
     // movement
     player.position.x += player.velocity.x * dt;
     player.position.y += player.velocity.y * dt;
-
-    // gravity
-    player.velocity.y+= 5.0f * dt;
-
-    // dampening
-    const float damping_per_sec = 0.04f;
-    float damping_factor = powf(damping_per_sec, dt);
-    player.velocity.x *= damping_factor;
-    player.velocity.y *= damping_factor;
+    player.position.y = SDL_min(350.0f, player.position.y);
 }
 
 void drawTick(void *appstate) {
