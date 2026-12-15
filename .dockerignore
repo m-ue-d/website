@@ -1,0 +1,10 @@
+**/.git
+.gitignore
+.gitmodules
+.vscode
+**/__pycache__
+build_native
+build_wasm
+cmake
+Dockerfile
+.dockerignore
