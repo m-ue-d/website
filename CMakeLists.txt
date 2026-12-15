@@ -25,7 +25,7 @@ set(SDLTTF_HARFBUZZ OFF CACHE BOOL "" FORCE)
 add_subdirectory(libs/SDL EXCLUDE_FROM_ALL)
 add_subdirectory(libs/SDL_ttf EXCLUDE_FROM_ALL)
 
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/sources.cmake")
+file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c" "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
 
 add_executable(game
     ${GAME_SOURCES}

@@ -126,7 +126,7 @@ def require_ninja(env: dict[str, str]) -> str:
 
 
 def main() -> None:
-    generate_sources()
+    # generate_sources()
 
     args = parse_args()
     config = normalize_config(args.config)
